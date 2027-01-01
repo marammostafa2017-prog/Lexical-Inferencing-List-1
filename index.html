@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maritime ESP — Lexical Inferencing Tutor</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      color: #1b263b;
+      background: #eef3f8;
+      line-height: 1.55;
+    }
+    .topbar {
+      background: #0d3b66;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 54px;
+    }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .welcome-wrap {
+      min-height: calc(100vh - 54px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border: 1px solid #d9e2ec;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 6px 20px rgba(13,59,102,0.08);
+    }
+    .welcome-card h1 { margin: 0 0 8px; color: #0d3b66; font-size: 24px; }
+    .welcome-card ul { padding-left: 20px; margin: 12px 0 20px; color: #334e68; }
+    .consent-box {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: #334e68;
+      margin: 10px 0 14px;
+      cursor: pointer;
+    }
+    .consent-box input {
+      margin-top: 3px;
+      width: auto;
+    }
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      height: calc(100vh - 54px);
+      overflow: hidden;
+    }
+    .left-pane {
+      background: #fff;
+      border-right: 1px solid #cbd5e1;
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .right-pane {
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .passage-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 16px;
+    }
+    .target-word {
+      background: #fff3cd;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: #0d3b66;
+    }
+    .cue-hl {
+      background: #dbeafe;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .word-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #e6eef6;
+      color: #0d3b66;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: #0d3b66;
+      color: #fff;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid #d9e2ec;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .step-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1d6fa5;
+      margin-bottom: 6px;
+    }
+    h2 { margin: 0 0 12px; color: #0d3b66; }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid #bcccdc;
+      border-radius: 8px;
+      margin: 8px 0 12px;
+    }
+    button {
+      padding: 10px 16px;
+      font-size: 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .primary { background: #0d3b66; color: #fff; }
+    .secondary { background: #e6eef6; color: #0d3b66; }
+    .vks-grid { display: flex; flex-direction: column; gap: 10px; }
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      border-left: 4px solid #ca8a04;
+      background: #fef9c3;
+      color: #713f12;
+    }
+    .feedback.hurrah {
+      background: #dcfce7;
+      border-left-color: #16a34a;
+      color: #14532d;
+    }
+    .clue-box {
+      background: #eef6ff;
+      border-left: 4px solid #1d6fa5;
+      padding: 14px;
+      border-radius: 8px;
+      margin: 10px 0 14px;
+    }
+    .reveal-box {
+      background: #edf7ed;
+      border-left: 4px solid #2e7d32;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 10px 0 16px;
+    }
+    .mcq-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin: 8px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #1b263b;
+    }
+    .status { font-size: 13px; color: #486581; margin-top: 8px; }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) {
+      .split-layout { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .left-pane, .right-pane { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong>Maritime ESP — Lexical Inferencing Tutor</strong>
+    <span class="badge" id="top-badge">List 1 • 0 / 5 words</span>
+  </div>
+
+  <div class="welcome-wrap" id="welcome-screen">
+    <div class="welcome-card">
+      <h1>Welcome, Cadet</h1>
+      <p>You will complete a Maritime English lexical inferencing task on <strong>5 target expressions</strong>.</p>
+      <ul>
+        <li>Read the port operations log on the left once you begin.</li>
+        <li>Guess each expression step by step—clues appear one page/step at a time.</li>
+        <li>Use <strong>Skip</strong> anytime if you are unsure.</li>
+      </ul>
+      <label for="student-id"><strong>Student ID (required)</strong></label>
+      <input type="text" id="student-id" placeholder="e.g., 20261045" autocomplete="off" />
+      <label class="consent-box" for="consent-cb">
+        <input type="checkbox" id="consent-cb" />
+        <span>Consent note: I agree to participate voluntarily. My responses are anonymized using my Student ID for research only and will not affect my course grade.</span>
+      </label>
+      <button class="primary" id="start-btn" type="button">Start Activity</button>
+      <div class="status" id="welcome-msg"></div>
+    </div>
+  </div>
+
+  <div class="split-layout hidden" id="activity-screen">
+    <aside class="left-pane" id="left-pane">
+      <div>
+        <div class="step-tag">Port Operations Log (List 1)</div>
+        <div class="passage-box" id="passage-text">
+          The supply vessel remained <span class="target-word">en route</span> to Alexandria and reached the outer channel at dawn after a smooth passage from the last port. Upon arrival, the service boat came alongside to deliver fresh water and <span class="target-word">provisions</span> so the crew would have enough food and supplies for the next voyage. At 09:00, the deck crane started to <span class="target-word">hoist</span> the heavy pallet onto the weather deck while two ratings worked together to <span class="target-word">haul</span> the heavy mooring line aboard by hand. Despite minor hull repairs earlier in the week, the vessel remained <span class="target-word">afloat</span> alongside the quay and ready for departure on schedule.
+        </div>
+      </div>
+      <div class="word-pills" id="word-pills"></div>
+      <div class="status">Tip: Scroll inside either pane if needed.</div>
+    </aside>
+
+    <main class="right-pane" id="right-pane">
+      <div class="step-card">
+        <div class="status" id="progress-label"></div>
+        <h2 id="word-heading"></h2>
+
+        <div id="feedback-box" class="feedback hidden"></div>
+
+        <div id="vks-box">
+          <div class="step-tag">Before You Start</div>
+          <p><strong>How familiar are you with this expression?</strong></p>
+          <div class="vks-grid">
+            <button class="secondary" type="button" data-vks="1_unfamiliar">Never seen it</button>
+            <button class="secondary" type="button" data-vks="2_seen_unknown">Seen it, not sure of meaning</button>
+            <button class="secondary" type="button" data-vks="3_know_meaning">Think I know what it means</button>
+          </div>
+        </div>
+
+        <div id="stage-box" class="hidden">
+          <div id="stage-content"></div>
+
+          <div id="guess-area" class="hidden">
+            <input type="text" id="guess-input" placeholder="Type your guess (spelling/grammar flexible)..." autocomplete="off" />
+            <button class="primary" id="submit-guess-btn" type="button">Submit Guess</button>
+            <button class="secondary" id="skip-btn" type="button">Skip</button>
+          </div>
+
+          <div id="mcq-area" class="hidden"></div>
+          <button class="primary hidden" id="next-btn" type="button">Continue</button>
+        </div>
+
+        <div class="status" id="log-status"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="welcome-wrap hidden" id="done-screen">
+    <div class="welcome-card">
+      <h2>Activity Complete</h2>
+      <p>Thank you. All of your responses, cues, and assurance reveals have been saved.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzGwIsGEG9oDxsBgk1PhbMVOnLBjqZ3ily5LJ1shGmv9M8fTqGZO4fE6MFD0ATr-0zM/exec";
+      const LIST_ID = "List_1";
+
+      const ITEMS = [
+        {
+          word: "en route",
+          pos: "adverbial / adj. phrase",
+          core: [
+            "on the way", "on its way", "on her way", "on their way", "on his way",
+            "under way", "going to", "traveling to", "travelling to",
+            "on the road to", "on the sea to", "heading to", "on course", "on way"
+          ],
+          near: ["moving to port", "going there", "ship is going", "in the way", "on a trip", "voyage", "in position"],
+          clue1: 'The vessel remained <span class="target-word">[en route]</span> <span class="cue-hl">to Alexandria</span>. (Adverbial phrase describing travel status.)',
+          clue2: 'The supply boat is currently <span class="target-word">[en route]</span> from the terminal, so <span class="cue-hl">it will arrive at the anchorage in two hours</span>.',
+          mcq: [
+            "A) Following an alternative shipping route",
+            "B) Waiting for clearance to enter port",
+            "C) On the way toward a destination",
+            "D) Approaching the final port of call"
+          ],
+          mcqCorrect: "C",
+          simple: "Moving along the journey toward the next port.",
+          reveal: "On the way / under way at sea along a planned course toward a destination."
+        },
+        {
+          word: "provisions",
+          pos: "noun",
+          core: ["supplies", "supply", "provide", "give food", "give water", "give things needed", "delivery", "giving", "stores", "food and supplies"],
+          near: ["send stuff", "help with water", "help with food", "fill up", "give to ship", "bring things", "food and water", "gear", "food"],
+          clue1: 'The service boat came alongside to <span class="cue-hl">deliver fresh water and</span> <span class="target-word">[provisions]</span>. (Noun, plural.)',
+          clue2: 'Before the trip starts, the shore team must <span class="cue-hl">supply</span> the ship with <span class="target-word">[provisions]</span> of <span class="cue-hl">fresh food and clean water</span>.',
+          mcq: [
+            "A) Provide a ship with needed food, fuel, or equipment",
+            "B) Move cargo from one ship to another",
+            "C) Check the ship's cargo and documents",
+            "D) Load goods onto a ship"
+          ],
+          mcqCorrect: "A",
+          simple: "Essential food, water, or supplies brought for a ship and its crew.",
+          reveal: "Essential supplies like food, fresh water, stores, fuel, or equipment provided to a ship or offshore unit."
+        },
+        {
+          word: "hoist",
+          pos: "verb / noun",
+          core: ["lift", "lift up", "raise", "pull up", "lift with crane", "winch up"],
+          near: ["up", "put up", "take up", "up with rope", "up with crane", "rope lifting", "lifting heavy", "go up", "left"],
+          clue1: 'The <span class="cue-hl">deck crane</span> started to <span class="target-word">[hoist]</span> the heavy pallet <span class="cue-hl">onto the weather deck</span>. (Transitive verb.)',
+          clue2: 'Crew members used a <span class="cue-hl">winch</span> to <span class="target-word">[hoist]</span> the rescue boat <span class="cue-hl">from the water back onto its davits</span>.',
+          mcq: [
+            "A) Lift or raise up something using a crane or other equipment",
+            "B) Move something from one place to another",
+            "C) Lower something into the water",
+            "D) Secure something with ropes"
+          ],
+          mcqCorrect: "A",
+          simple: "Lift something heavy up into the air using a machine or rope.",
+          reveal: "To lift or raise heavy cargo, equipment, or a boat vertically using cranes, winches, or lines."
+        },
+        {
+          word: "haul",
+          pos: "verb",
+          core: ["pull", "pull hard", "drag", "pull heavy", "pull with rope", "pulling"],
+          near: ["bring by pulling", "hard pull", "move by pulling", "pull to ship", "pulling line"],
+          clue1: 'Two ratings worked together to <span class="target-word">[haul]</span> the heavy <span class="cue-hl">mooring line aboard by hand</span>. (Verb + collocation.)',
+          clue2: '<span class="cue-hl">Instead of lifting</span> the net with a crane, the crew had to <span class="target-word">[haul]</span> it <span class="cue-hl">slowly across the deck by hand</span>.',
+          mcq: [
+            "A) Lift something using a crane",
+            "B) Push something into position",
+            "C) Move something from quay to vehicle",
+            "D) Pull or drag something using effort"
+          ],
+          mcqCorrect: "D",
+          simple: "Pull something heavy toward you with strong effort.",
+          reveal: "To pull or drag something heavy (such as a mooring line or gear) with steady force."
+        },
+        {
+          word: "afloat",
+          pos: "adjective / adverb",
+          core: [
+            "floating", "float", "on the water", "on water", "on top of water",
+            "on top of the water", "top of water", "not sinking", "stay on water", "stay afloat"
+          ],
+          near: ["on sea", "in water", "not sink", "ship on water", "above water", "above sea", "not grounded"],
+          clue1: 'The vessel <span class="cue-hl">remained</span> <span class="target-word">[afloat]</span> <span class="cue-hl">alongside the quay</span> despite minor hull repairs. (Predicative adjective.)',
+          clue2: 'Even after taking on water in one compartment, the damaged ship stayed <span class="target-word">[afloat]</span> and <span class="cue-hl">did not sink</span>.',
+          mcq: [
+            "A) Grounded on the seabed",
+            "B) Anchored near the shore",
+            "C) Remaining on the water without touching the seabed",
+            "D) Moored alongside a pier"
+          ],
+          mcqCorrect: "C",
+          simple: "Staying on top of the water without sinking.",
+          reveal: "Floating on the water surface rather than resting on the seabed or in dry dock."
+        }
+      ];
+
+      const STOPWORDS = new Set(["the", "a", "an", "to", "of", "for", "in", "on", "at", "is", "are", "be"]);
+
+      let studentId = "";
+      let wordIdx = 0;
+      let vksRating = "";
+      let step = 1;
+      let cueFlags = [];
+      let logQueue = Promise.resolve();
+
+      function logRow(payload) {
+        logQueue = logQueue.then(async () => {
+          try {
+            await fetch(ENDPOINT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                student_id: studentId,
+                list_id: LIST_ID,
+                target_word: ITEMS[wordIdx].word,
+                vks_prior_rating: vksRating,
+                cue_reliance_flags: cueFlags.join(";"),
+                ...payload
+              })
+            });
+            document.getElementById("log-status").textContent = "Saved to Google Sheet.";
+          } catch (e) {
+            document.getElementById("log-status").textContent = "Connection issue while saving.";
+          }
+        });
+        return logQueue;
+      }
+
+      function normalize(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/['’]/g, "")
+          .replace(/[^a-z0-9\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function contentTokens(str) {
+        return normalize(str).split(" ").filter(t => t && !STOPWORDS.has(t));
+      }
+
+      function damerauLevenshtein(a, b) {
+        const m = a.length, n = b.length;
+        const d = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) d[i][0] = i;
+        for (let j = 0; j <= n; j++) d[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+              d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+          }
+        }
+        return d[m][n];
+      }
+
+      function tokenFuzzyMatch(guessTok, targetTok) {
+        if (guessTok === targetTok) return true;
+        const maxLen = Math.max(guessTok.length, targetTok.length);
+        if (maxLen < 3) return false;
+        const allowed = maxLen >= 6 ? 2 : 1;
+        return damerauLevenshtein(guessTok, targetTok) <= allowed;
+      }
+
+      function matchesCandidate(rawGuess, candidate) {
+        const gNorm = normalize(rawGuess);
+        const cNorm = normalize(candidate);
+        if (!gNorm || !cNorm) return false;
+        if (gNorm.includes(cNorm) || cNorm.includes(gNorm)) return true;
+
+        const gToks = contentTokens(rawGuess);
+        const cToks = contentTokens(candidate);
+        if (!gToks.length || !cToks.length) return false;
+
+        const allCandMatched = cToks.every(ct => gToks.some(gt => tokenFuzzyMatch(gt, ct)));
+        if (allCandMatched) return true;
+
+        if (cToks.length === 1 && cToks[0].length >= 4) {
+          return gToks.some(gt => tokenFuzzyMatch(gt, cToks[0]));
+        }
+        return false;
+      }
+
+      function checkGuess(raw, item) {
+        const g = normalize(raw);
+        if (!g) return "empty";
+        if (item.core.some(c => matchesCandidate(raw, c))) return "core";
+        if (item.near.some(c => matchesCandidate(raw, c))) return "near_synonym";
+        return "incorrect";
+      }
+
+      function renderPills() {
+        const el = document.getElementById("word-pills");
+        el.innerHTML = ITEMS.map((it, idx) =>
+          `<span class="pill ${idx === wordIdx ? "active" : ""}">${idx + 1}. ${it.word}</span>`
+        ).join("");
+      }
+
+      function renderWord() {
+        const item = ITEMS[wordIdx];
+        step = 1;
+        cueFlags = [];
+        renderPills();
+        document.getElementById("top-badge").textContent = `List 1 • ${wordIdx} / ${ITEMS.length} words`;
+        document.getElementById("progress-label").textContent = `Word ${wordIdx + 1} of ${ITEMS.length}`;
+        document.getElementById("word-heading").textContent = `${item.word} (${item.pos})`;
+        document.getElementById("feedback-box").classList.add("hidden");
+        document.getElementById("vks-box").classList.remove("hidden");
+        document.getElementById("stage-box").classList.add("hidden");
+        document.getElementById("log-status").textContent = "";
+        document.getElementById("right-pane").scrollTop = 0;
+      }
+
+      function showStage(feedbackMsg = "", feedbackType = "warn") {
+        const item = ITEMS[wordIdx];
+        const box = document.getElementById("stage-content");
+        const fb = document.getElementById("feedback-box");
+        const guessArea = document.getElementById("guess-area");
+        const mcqArea = document.getElementById("mcq-area");
+        const nextBtn = document.getElementById("next-btn");
+
+        guessArea.classList.add("hidden");
+        mcqArea.classList.add("hidden");
+        nextBtn.classList.add("hidden");
+        document.getElementById("guess-input").value = "";
+
+        if (feedbackMsg) {
+          fb.textContent = feedbackMsg;
+          fb.className = `feedback ${feedbackType === "hurrah" ? "hurrah" : ""}`;
+          fb.classList.remove("hidden");
+        } else {
+          fb.classList.add("hidden");
+        }
+
+        if (step === 1) {
+          box.innerHTML = `<div class="step-tag">Step 1 of 6 • Initial Guess</div><p>What do you think <strong>${item.word}</strong> means in the log?</p>`;
+          guessArea.classList.remove("hidden");
+        } else if (step === 2) {
+          cueFlags.push("syntax_clue");
+          box.innerHTML = `<div class="step-tag">Step 2 of 6 • Syntax / Location Clue</div><div class="clue-box">${item.clue1}</div>`;
+          guessArea.classList.remove("hidden");
+        } else if (step === 3) {
+          cueFlags.push("context_clue");
+          box.innerHTML = `<div class="step-tag">Step 3 of 6 • Transfer Context Clue</div><div class="clue-box">${item.clue2}</div>`;
+          guessArea.classList.remove("hidden");
+        } else if (step === 4) {
+          cueFlags.push("mcq");
+          mcqArea.innerHTML = `<div class="step-tag">Step 4 of 6 • Multiple Choice</div><p>Choose the closest meaning:</p>` +
+            item.mcq.map(opt => `<button class="mcq-opt" type="button" data-opt="${opt[0]}">${opt}</button>`).join("");
+          mcqArea.classList.remove("hidden");
+          mcqArea.querySelectorAll(".mcq-opt").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const picked = btn.dataset.opt;
+              const ok = picked === item.mcqCorrect;
+              await logRow({ step_reached: 4, student_input: picked, guess_status: ok ? "mcq_correct" : "incorrect", assurance_revealed: false });
+              if (ok) {
+                step = 6;
+                showStage("Hurrah! You are right! Here is the model answer and definition for assurance:", "hurrah");
+              } else {
+                step = 5;
+                showStage("Think again — here is a simplified meaning to support you.", "warn");
+              }
+            });
+          });
+        } else if (step === 5) {
+          cueFlags.push("simplified");
+          box.innerHTML = `<div class="step-tag">Step 5 of 6 • Simplified Meaning</div><div class="clue-box">${item.simple}</div>`;
+          nextBtn.textContent = "Show Final Reveal";
+          nextBtn.classList.remove("hidden");
+        } else {
+          box.innerHTML = `<div class="step-tag">Step 6 of 6 • Assurance Reveal</div><div class="reveal-box"><strong>${item.word}:</strong> ${item.reveal}</div>`;
+          logRow({ step_reached: 6, student_input: "[assurance_reveal]", guess_status: "completed", assurance_revealed: true });
+          nextBtn.textContent = wordIdx + 1 < ITEMS.length ? "Next Word" : "Finish Activity";
+          nextBtn.classList.remove("hidden");
+        }
+        document.getElementById("right-pane").scrollTop = 0;
+      }
+
+      document.getElementById("start-btn").addEventListener("click", () => {
+        const val = document.getElementById("student-id").value.trim();
+        const consented = document.getElementById("consent-cb").checked;
+        if (!val) {
+          document.getElementById("welcome-msg").textContent = "Please enter your Student ID to begin.";
+          return;
+        }
+        if (!consented) {
+          document.getElementById("welcome-msg").textContent = "Please tick the consent box to begin.";
+          return;
+        }
+        document.getElementById("welcome-msg").textContent = "";
+        studentId = val;
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("activity-screen").classList.remove("hidden");
+        renderWord();
+      });
+
+      document.querySelectorAll("[data-vks]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          vksRating = btn.dataset.vks;
+          document.getElementById("vks-box").classList.add("hidden");
+          document.getElementById("stage-box").classList.remove("hidden");
+          await logRow({ step_reached: 0, student_input: vksRating, guess_status: "vks_gate", assurance_revealed: false });
+          showStage();
+        });
+      });
+
+      document.getElementById("submit-guess-btn").addEventListener("click", async () => {
+        const raw = document.getElementById("guess-input").value.trim();
+        const item = ITEMS[wordIdx];
+        const status = checkGuess(raw, item);
+        if (status === "empty") {
+          showStage("Please type a guess or click Skip.", "warn");
+          return;
+        }
+        await logRow({ step_reached: step, student_input: raw, guess_status: status, assurance_revealed: false });
+
+        if (status === "core") {
+          step = 6;
+          showStage(`Hurrah! You are right! "${raw}" works — here is the model answer and definition for assurance:`, "hurrah");
+        } else if (status === "near_synonym") {
+          step = step < 4 ? step + 1 : 5;
+          showStage(`Almost there — give it another try with "${raw}" in mind, using the next clue.`, "warn");
+        } else {
+          step = step < 4 ? step + 1 : 5;
+          showStage(`Think again — "${raw}" isn't quite it yet. Check the next clue.`, "warn");
+        }
+      });
+
+      document.getElementById("skip-btn").addEventListener("click", async () => {
+        await logRow({ step_reached: step, student_input: "[skipped]", guess_status: "skipped", assurance_revealed: false });
+        step = step < 4 ? step + 1 : 5;
+        showStage("Skipped — moving to the next clue.", "warn");
+      });
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        if (step < 6) {
+          step = 6;
+          showStage("", "warn");
+        } else if (wordIdx + 1 < ITEMS.length) {
+          wordIdx += 1;
+          renderWord();
+        } else {
+          document.getElementById("top-badge").textContent = `List 1 • ${ITEMS.length} / ${ITEMS.length} words`;
+          document.getElementById("activity-screen").classList.add("hidden");
+          document.getElementById("done-screen").classList.remove("hidden");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
